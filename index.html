@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaPAI SDK — Multi-language Examples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: #ffffff0f;
+    --border-bright: #ffffff1a;
+    --accent: #7c6af7;
+    --accent2: #4fd1c5;
+    --accent3: #f6ad55;
+    --text: #e8e8f0;
+    --text-dim: #7878a0;
+    --text-muted: #44445a;
+    --code-bg: #0d0d14;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid bg */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow {
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-1 { background: #7c6af720; top: -200px; left: -100px; }
+  .glow-2 { background: #4fd1c510; bottom: 0; right: -100px; }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 72px 0 48px;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent)18;
+    border: 1px solid var(--accent)40;
+    color: var(--accent);
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, #7c6af7, #4fd1c5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 18px;
+    max-width: 520px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  /* Quick stats */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 64px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Language tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    justify-content: center;
+  }
+
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab:hover {
+    border-color: var(--border-bright);
+    color: var(--text);
+  }
+
+  .tab.active {
+    background: var(--accent)20;
+    border-color: var(--accent)60;
+    color: var(--accent);
+  }
+
+  .tab-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+
+  /* Code panel */
+  .code-panel {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .code-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .code-dots span {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+  .code-dots span:nth-child(1) { background: #ff5f56; }
+  .code-dots span:nth-child(2) { background: #ffbd2e; }
+  .code-dots span:nth-child(3) { background: #27c93f; }
+
+  .code-filename {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .copy-btn {
+    padding: 5px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border-bright);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover {
+    background: var(--accent)20;
+    border-color: var(--accent)60;
+    color: var(--accent);
+  }
+  .copy-btn.copied {
+    color: var(--accent2);
+    border-color: var(--accent2)60;
+  }
+
+  .code-block {
+    display: none;
+    overflow-x: auto;
+  }
+  .code-block.active {
+    display: block;
+  }
+
+  pre {
+    padding: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    tab-size: 2;
+  }
+
+  /* Syntax highlighting */
+  .kw { color: #c678dd; }
+  .str { color: #98c379; }
+  .num { color: #d19a66; }
+  .fn { color: #61afef; }
+  .cm { color: #5c6370; font-style: italic; }
+  .cls { color: #e5c07b; }
+  .var { color: #abb2bf; }
+  .op { color: #56b6c2; }
+  .punc { color: #abb2bf; }
+
+  /* Install section */
+  .install-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 64px;
+  }
+
+  .install-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .install-card:hover {
+    border-color: var(--border-bright);
+  }
+
+  .install-lang {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .lang-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .install-lang-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .install-cmd {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--accent2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    overflow-x: auto;
+  }
+
+  .install-copy {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px;
+    transition: color 0.15s;
+  }
+  .install-copy:hover { color: var(--text-dim); }
+
+  /* Section title */
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Features */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 64px;
+  }
+
+  .feature {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .feature-icon {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+
+  .feature-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .feature-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<div class="container">
+  <header>
+    <div class="badge">OpenAI Compatible API</div>
+    <h1>NovaPAI <span>Multi-language SDK</span></h1>
+    <p class="subtitle">一个 API Key，接入所有主流大模型。支持 Python、JavaScript、Go、Java、PHP、Ruby、Rust、C# 等语言。</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">9+</div>
+        <div class="stat-label">支持语言</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">50+</div>
+        <div class="stat-label">可用模型</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">OpenAI 兼容</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Install commands -->
+  <p class="section-title">安装依赖</p>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="install-lang">
+        <div class="lang-dot" style="background:#3572A5"></div>
+        <span class="install-lang-name">Python</span>
+      </div>
+      <div class="install-cmd">
+        <span>pip install openai</span>
+        <button class="install-copy" onclick="copyCmd(this, 'pip install openai')">⎘</button>
+      </div>
+    </div>
+    <div class="install-card">
+      <div class="install-lang">
+        <div class="lang-dot" style="background:#f7df1e"></div>
+        <span class="install-lang-name">JavaScript / TypeScript</span>
+      </div>
+      <div class="install-cmd">
+        <span>npm install openai</span>
+        <button class="install-copy" onclick="copyCmd(this, 'npm install openai')">⎘</button>
+      </div>
+    </div>
+    <div class="install-card">
+      <div class="install-lang">
+        <div class="lang-dot" style="background:#00ADD8"></div>
+        <span class="install-lang-name">Go</span>
+      </div>
+      <div class="install-cmd">
+        <span>go get github.com/sashabaranov/go-openai</span>
+        <button class="install-copy" onclick="copyCmd(this, 'go get github.com/sashabaranov/go-openai')">⎘</button>
+      </div>
+    </div>
+    <div class="install-card">
+      <div class="install-lang">
+        <div class="lang-dot" style="background:#b07219"></div>
+        <span class="install-lang-name">Java (Maven)</span>
+      </div>
+      <div class="install-cmd">
+        <span>&lt;artifactId&gt;openai-java&lt;/artifactId&gt;</span>
+        <button class="install-copy" onclick="copyCmd(this, 'com.openai:openai-java:2.4.0')">⎘</button>
+      </div>
+    </div>
+    <div class="install-card">
+      <div class="install-lang">
+        <div class="lang-dot" style="background:#4F5D95"></div>
+        <span class="install-lang-name">PHP</span>
+      </div>
+      <div class="install-cmd">
+        <span>composer require openai-php/client</span>
+        <button class="install-copy" onclick="copyCmd(this, 'composer require openai-php/client')">⎘</button>
+      </div>
+    </div>
+    <div class="install-card">
+      <div class="install-lang">
+        <div class="lang-dot" style="background:#701516"></div>
+        <span class="install-lang-name">Ruby</span>
+      </div>
+      <div class="install-cmd">
+        <span>gem install ruby-openai</span>
+        <button class="install-copy" onclick="copyCmd(this, 'gem install ruby-openai')">⎘</button>
+      </div>
+    </div>
+    <div class="install-card">
+      <div class="install-lang">
+        <div class="lang-dot" style="background:#dea584"></div>
+        <span class="install-lang-name">Rust</span>
+      </div>
+      <div class="install-cmd">
+        <span>async-openai = "0.28"</span>
+        <button class="install-copy" onclick="copyCmd(this, 'async-openai = \"0.28\"')">⎘</button>
+      </div>
+    </div>
+    <div class="install-card">
+      <div class="install-lang">
+        <div class="lang-dot" style="background:#178600"></div>
+        <span class="install-lang-name">C#</span>
+      </div>
+      <div class="install-cmd">
+        <span>dotnet add package OpenAI</span>
+        <button class="install-copy" onclick="copyCmd(this, 'dotnet add package OpenAI')">⎘</button>
+      </div>
+    </div>
+    <div class="install-card">
+      <div class="install-lang">
+        <div class="lang-dot" style="background:#555555"></div>
+        <span class="install-lang-name">cURL</span>
+      </div>
+      <div class="install-cmd">
+        <span># 无需安装，开箱即用</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Code examples -->
+  <p class="section-title">代码示例</p>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('python')">
+      <div class="tab-icon">🐍</div> Python
+    </button>
+    <button class="tab" onclick="switchTab('javascript')">
+      <div class="tab-icon">🟨</div> JavaScript
+    </button>
+    <button class="tab" onclick="switchTab('typescript')">
+      <div class="tab-icon">🔷</div> TypeScript
+    </button>
+    <button class="tab" onclick="switchTab('go')">
+      <div class="tab-icon">🐹</div> Go
+    </button>
+    <button class="tab" onclick="switchTab('java')">
+      <div class="tab-icon">☕</div> Java
+    </button>
+    <button class="tab" onclick="switchTab('php')">
+      <div class="tab-icon">🐘</div> PHP
+    </button>
+    <button class="tab" onclick="switchTab('ruby')">
+      <div class="tab-icon">💎</div> Ruby
+    </button>
+    <button class="tab" onclick="switchTab('rust')">
+      <div class="tab-icon">🦀</div> Rust
+    </button>
+    <button class="tab" onclick="switchTab('csharp')">
+      <div class="tab-icon">🔵</div> C#
+    </button>
+    <button class="tab" onclick="switchTab('curl')">
+      <div class="tab-icon">🌐</div> cURL
+    </button>
+  </div>
+
+  <div class="code-panel">
+    <div class="code-header">
+      <div class="code-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="code-filename" id="code-filename">example.py</span>
+      <button class="copy-btn" id="copy-btn" onclick="copyCode()">Copy</button>
+    </div>
+
+    <div class="code-block active" id="code-python"><pre><span class="cm"># Install: pip install openai</span>
+
+<span class="kw">from</span> <span class="var">openai</span> <span class="kw">import</span> <span class="cls">OpenAI</span>
+
+<span class="var">client</span> <span class="op">=</span> <span class="cls">OpenAI</span><span class="punc">(</span>
+    <span class="var">api_key</span><span class="op">=</span><span class="str">"your-api-key"</span><span class="punc">,</span>
+    <span class="var">base_url</span><span class="op">=</span><span class="str">"https://api.novapai.ai/router/v1"</span>
+<span class="punc">)</span>
+
+<span class="cm"># ── Basic Chat ─────────────────────────────────────</span>
+<span class="var">response</span> <span class="op">=</span> <span class="var">client</span><span class="punc">.</span><span class="var">chat</span><span class="punc">.</span><span class="var">completions</span><span class="punc">.</span><span class="fn">create</span><span class="punc">(</span>
+    <span class="var">model</span><span class="op">=</span><span class="str">"deepseek-v4-pro"</span><span class="punc">,</span>
+    <span class="var">messages</span><span class="op">=</span><span class="punc">[</span>
+        <span class="punc">{</span><span class="str">"role"</span><span class="punc">:</span> <span class="str">"system"</span><span class="punc">,</span> <span class="str">"content"</span><span class="punc">:</span> <span class="str">"You are a helpful assistant."</span><span class="punc">},</span>
+        <span class="punc">{</span><span class="str">"role"</span><span class="punc">:</span> <span class="str">"user"</span><span class="punc">,</span>   <span class="str">"content"</span><span class="punc">:</span> <span class="str">"Hello!"</span><span class="punc">}</span>
+    <span class="punc">]</span>
+<span class="punc">)</span>
+<span class="fn">print</span><span class="punc">(</span><span class="var">response</span><span class="punc">.</span><span class="var">choices</span><span class="punc">[</span><span class="num">0</span><span class="punc">].</span><span class="var">message</span><span class="punc">.</span><span class="var">content</span><span class="punc">)</span>
+
+<span class="cm"># ── Streaming ──────────────────────────────────────</span>
+<span class="var">stream</span> <span class="op">=</span> <span class="var">client</span><span class="punc">.</span><span class="var">chat</span><span class="punc">.</span><span class="var">completions</span><span class="punc">.</span><span class="fn">create</span><span class="punc">(</span>
+    <span class="var">model</span><span class="op">=</span><span class="str">"deepseek-v4-pro"</span><span class="punc">,</span>
+    <span class="var">messages</span><span class="op">=</span><span class="punc">[{</span><span class="str">"role"</span><span class="punc">:</span> <span class="str">"user"</span><span class="punc">,</span> <span class="str">"content"</span><span class="punc">:</span> <span class="str">"Tell me a joke"</span><span class="punc">}],</span>
+    <span class="var">stream</span><span class="op">=</span><span class="kw">True</span>
+<span class="punc">)</span>
+<span class="kw">for</span> <span class="var">chunk</span> <span class="kw">in</span> <span class="var">stream</span><span class="punc">:</span>
+    <span class="kw">if</span> <span class="var">chunk</span><span class="punc">.</span><span class="var">choices</span><span class="punc">[</span><span class="num">0</span><span class="punc">].</span><span class="var">delta</span><span class="punc">.</span><span class="var">content</span><span class="punc">:</span>
+        <span class="fn">print</span><span class="punc">(</span><span class="var">chunk</span><span class="punc">.</span><span class="var">choices</span><span class="punc">[</span><span class="num">0</span><span class="punc">].</span><span class="var">delta</span><span class="punc">.</span><span class="var">content</span><span class="punc">,</span> <span class="var">end</span><span class="op">=</span><span class="str">""</span><span class="punc">,</span> <span class="var">flush</span><span class="op">=</span><span class="kw">True</span><span class="punc">)</span></pre></div>
+
+    <div class="code-block" id="code-javascript"><pre><span class="cm">// Install: npm install openai</span>
+
+<span class="kw">import</span> <span class="cls">OpenAI</span> <span class="kw">from</span> <span class="str">"openai"</span><span class="punc">;</span>
+
+<span class="kw">const</span> <span class="var">client</span> <span class="op">=</span> <span class="kw">new</span> <span class="cls">OpenAI</span><span class="punc">({</span>
+  <span class="var">apiKey</span><span class="punc">:</span> <span class="str">"your-api-key"</span><span class="punc">,</span>
+  <span class="var">baseURL</span><span class="punc">:</span> <span class="str">"https://api.novapai.ai/router/v1"</span><span class="punc">,</span>
+<span class="punc">});</span>
+
+<span class="cm">// ── Basic Chat ─────────────────────────────────────</span>
+<span class="kw">const</span> <span class="var">response</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">client</span><span class="punc">.</span><span class="var">chat</span><span class="punc">.</span><span class="var">completions</span><span class="punc">.</span><span class="fn">create</span><span class="punc">({</span>
+  <span class="var">model</span><span class="punc">:</span> <span class="str">"deepseek-v4-pro"</span><span class="punc">,</span>
+  <span class="var">messages</span><span class="punc">: [</span>
+    <span class="punc">{</span> <span class="var">role</span><span class="punc">:</span> <span class="str">"system"</span><span class="punc">,</span> <span class="var">content</span><span class="punc">:</span> <span class="str">"You are a helpful assistant."</span> <span class="punc">},</span>
+    <span class="punc">{</span> <span class="var">role</span><span class="punc">:</span> <span class="str">"user"</span><span class="punc">,</span>   <span class="var">content</span><span class="punc">:</span> <span class="str">"Hello!"</span> <span class="punc">},</span>
+  <span class="punc">],</span>
+<span class="punc">});</span>
+<span class="var">console</span><span class="punc">.</span><span class="fn">log</span><span class="punc">(</span><span class="var">response</span><span class="punc">.</span><span class="var">choices</span><span class="punc">[</span><span class="num">0</span><span class="punc">].</span><span class="var">message</span><span class="punc">.</span><span class="var">content</span><span class="punc">);</span>
+
+<span class="cm">// ── Streaming ──────────────────────────────────────</span>
+<span class="kw">const</span> <span class="var">stream</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">client</span><span class="punc">.</span><span class="var">chat</span><span class="punc">.</span><span class="var">completions</span><span class="punc">.</span><span class="fn">create</span><span class="punc">({</span>
+  <span class="var">model</span><span class="punc">:</span> <span class="str">"deepseek-v4-pro"</span><span class="punc">,</span>
+  <span class="var">messages</span><span class="punc">: [{</span> <span class="var">role</span><span class="punc">:</span> <span class="str">"user"</span><span class="punc">,</span> <span class="var">content</span><span class="punc">:</span> <span class="str">"Tell me a joke"</span> <span class="punc">}],</span>
+  <span class="var">stream</span><span class="punc">:</span> <span class="kw">true</span><span class="punc">,</span>
+<span class="punc">});</span>
+<span class="kw">for await</span> <span class="punc">(</span><span class="kw">const</span> <span class="var">chunk</span> <span class="kw">of</span> <span class="var">stream</span><span class="punc">)</span> <span class="punc">{</span>
+  <span class="var">process</span><span class="punc">.</span><span class="var">stdout</span><span class="punc">.</span><span class="fn">write</span><span class="punc">(</span><span class="var">chunk</span><span class="punc">.</span><span class="var">choices</span><span class="punc">[</span><span class="num">0</span><span class="punc">]</span><span class="op">?.</span><span class="var">delta</span><span class="op">?.</span><span class="var">content</span> <span class="op">??</span> <span class="str">""</span><span class="punc">);</span>
+<span class="punc">}</span></pre></div>
+
+    <div class="code-block" id="code-typescript"><pre><span class="cm">// Install: npm install openai</span>
+
+<span class="kw">import</span> <span class="cls">OpenAI</span> <span class="kw">from</span> <span class="str">"openai"</span><span class="punc">;</span>
+<span class="kw">import type</span> <span class="punc">{</span> <span class="cls">ChatCompletionMessageParam</span> <span class="punc">}</span> <span class="kw">from</span> <span class="str">"openai/resources/chat/completions"</span><span class="punc">;</span>
+
+<span class="kw">const</span> <span class="var">client</span> <span class="op">=</span> <span class="kw">new</span> <span class="cls">OpenAI</span><span class="punc">({</span>
+  <span class="var">apiKey</span><span class="punc">:</span> <span class="str">"your-api-key"</span><span class="punc">,</span>
+  <span class="var">baseURL</span><span class="punc">:</span> <span class="str">"https://api.novapai.ai/router/v1"</span><span class="punc">,</span>
+<span class="punc">});</span>
+
+<span class="kw">async function</span> <span class="fn">chat</span><span class="punc">(</span><span class="var">userInput</span><span class="punc">:</span> <span class="cls">string</span><span class="punc">):</span> <span class="cls">Promise</span><span class="punc">&lt;</span><span class="cls">string</span><span class="punc">&gt; {</span>
+  <span class="kw">const</span> <span class="var">messages</span><span class="punc">:</span> <span class="cls">ChatCompletionMessageParam</span><span class="punc">[] = [</span>
+    <span class="punc">{</span> <span class="var">role</span><span class="punc">:</span> <span class="str">"user"</span><span class="punc">,</span> <span class="var">content</span><span class="punc">:</span> <span class="var">userInput</span> <span class="punc">}</span>
+  <span class="punc">];</span>
+  <span class="kw">const</span> <span class="var">res</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">client</span><span class="punc">.</span><span class="var">chat</span><span class="punc">.</span><span class="var">completions</span><span class="punc">.</span><span class="fn">create</span><span class="punc">({</span>
+    <span class="var">model</span><span class="punc">:</span> <span class="str">"deepseek-v4-pro"</span><span class="punc">,</span>
+    <span class="var">messages</span><span class="punc">,</span>
+  <span class="punc">});</span>
+  <span class="kw">return</span> <span class="var">res</span><span class="punc">.</span><span class="var">choices</span><span class="punc">[</span><span class="num">0</span><span class="punc">].</span><span class="var">message</span><span class="punc">.</span><span class="var">content</span> <span class="op">??</span> <span class="str">""</span><span class="punc">;</span>
+<span class="punc">}</span>
+
+<span class="var">console</span><span class="punc">.</span><span class="fn">log</span><span class="punc">(</span><span class="kw">await</span> <span class="fn">chat</span><span class="punc">(</span><span class="str">"Hello!"</span><span class="punc">));</span></pre></div>
+
+    <div class="code-block" id="code-go"><pre><span class="cm">// go get github.com/sashabaranov/go-openai</span>
+
+<span class="kw">package</span> <span class="var">main</span>
+
+<span class="kw">import</span> <span class="punc">(</span>
+    <span class="str">"context"</span>
+    <span class="str">"fmt"</span>
+    <span class="var">openai</span> <span class="str">"github.com/sashabaranov/go-openai"</span>
+<span class="punc">)</span>
+
+<span class="kw">func</span> <span class="fn">main</span><span class="punc">() {</span>
+    <span class="var">config</span> <span class="op">:=</span> <span class="var">openai</span><span class="punc">.</span><span class="fn">DefaultConfig</span><span class="punc">(</span><span class="str">"your-api-key"</span><span class="punc">)</span>
+    <span class="var">config</span><span class="punc">.</span><span class="var">BaseURL</span> <span class="op">=</span> <span class="str">"https://api.novapai.ai/router/v1"</span>
+    <span class="var">client</span> <span class="op">:=</span> <span class="var">openai</span><span class="punc">.</span><span class="fn">NewClientWithConfig</span><span class="punc">(</span><span class="var">config</span><span class="punc">)</span>
+
+    <span class="var">resp</span><span class="punc">,</span> <span class="var">err</span> <span class="op">:=</span> <span class="var">client</span><span class="punc">.</span><span class="fn">CreateChatCompletion</span><span class="punc">(</span>
+        <span class="var">context</span><span class="punc">.</span><span class="fn">Background</span><span class="punc">(),</span>
+        <span class="var">openai</span><span class="punc">.</span><span class="cls">ChatCompletionRequest</span><span class="punc">{</span>
+            <span class="var">Model</span><span class="punc">:</span> <span class="str">"deepseek-v4-pro"</span><span class="punc">,</span>
+            <span class="var">Messages</span><span class="punc">: []</span><span class="var">openai</span><span class="punc">.</span><span class="cls">ChatCompletionMessage</span><span class="punc">{</span>
+                <span class="punc">{</span><span class="var">Role</span><span class="punc">:</span> <span class="var">openai</span><span class="punc">.</span><span class="var">ChatMessageRoleUser</span><span class="punc">,</span> <span class="var">Content</span><span class="punc">:</span> <span class="str">"Hello!"</span><span class="punc">},</span>
+            <span class="punc">},</span>
+        <span class="punc">},</span>
+    <span class="punc">)</span>
+    <span class="kw">if</span> <span class="var">err</span> <span class="op">!=</span> <span class="kw">nil</span> <span class="punc">{</span> <span class="fn">panic</span><span class="punc">(</span><span class="var">err</span><span class="punc">) }</span>
+    <span class="var">fmt</span><span class="punc">.</span><span class="fn">Println</span><span class="punc">(</span><span class="var">resp</span><span class="punc">.</span><span class="var">Choices</span><span class="punc">[</span><span class="num">0</span><span class="punc">].</span><span class="var">Message</span><span class="punc">.</span><span class="var">Content</span><span class="punc">)</span>
+<span class="punc">}</span></pre></div>
+
+    <div class="code-block" id="code-java"><pre><span class="cm">// Maven: com.openai:openai-java:2.4.0</span>
+
+<span class="kw">import</span> <span class="var">com.openai.client.OpenAIClient</span><span class="punc">;</span>
+<span class="kw">import</span> <span class="var">com.openai.client.okhttp.OpenAIOkHttpClient</span><span class="punc">;</span>
+<span class="kw">import</span> <span class="var">com.openai.models.chat.completions.*</span><span class="punc">;</span>
+
+<span class="kw">public class</span> <span class="cls">Main</span> <span class="punc">{</span>
+  <span class="kw">public static void</span> <span class="fn">main</span><span class="punc">(</span><span class="cls">String</span><span class="punc">[]</span> <span class="var">args</span><span class="punc">) {</span>
+    <span class="cls">OpenAIClient</span> <span class="var">client</span> <span class="op">=</span> <span class="cls">OpenAIOkHttpClient</span><span class="punc">.</span><span class="fn">builder</span><span class="punc">()</span>
+      <span class="punc">.</span><span class="fn">apiKey</span><span class="punc">(</span><span class="str">"your-api-key"</span><span class="punc">)</span>
+      <span class="punc">.</span><span class="fn">baseUrl</span><span class="punc">(</span><span class="str">"https://api.novapai.ai/router/v1"</span><span class="punc">)</span>
+      <span class="punc">.</span><span class="fn">build</span><span class="punc">();</span>
+
+    <span class="cls">ChatCompletion</span> <span class="var">res</span> <span class="op">=</span> <span class="var">client</span><span class="punc">.</span><span class="fn">chat</span><span class="punc">().</span><span class="fn">completions</span><span class="punc">().</span><span class="fn">create</span><span class="punc">(</span>
+      <span class="cls">ChatCompletionCreateParams</span><span class="punc">.</span><span class="fn">builder</span><span class="punc">()</span>
+        <span class="punc">.</span><span class="fn">model</span><span class="punc">(</span><span class="str">"deepseek-v4-pro"</span><span class="punc">)</span>
+        <span class="punc">.</span><span class="fn">messages</span><span class="punc">(</span><span class="cls">List</span><span class="punc">.</span><span class="fn">of</span><span class="punc">(</span>
+          <span class="cls">ChatCompletionMessageParam</span><span class="punc">.</span><span class="fn">ofUser</span><span class="punc">(</span>
+            <span class="cls">ChatCompletionUserMessageParam</span><span class="punc">.</span><span class="fn">builder</span><span class="punc">()</span>
+              <span class="punc">.</span><span class="fn">content</span><span class="punc">(</span><span class="str">"Hello!"</span><span class="punc">).</span><span class="fn">build</span><span class="punc">())))</span>
+        <span class="punc">.</span><span class="fn">build</span><span class="punc">());</span>
+
+    <span class="cls">System</span><span class="punc">.</span><span class="var">out</span><span class="punc">.</span><span class="fn">println</span><span class="punc">(</span><span class="var">res</span><span class="punc">.</span><span class="fn">choices</span><span class="punc">().</span><span class="fn">get</span><span class="punc">(</span><span class="num">0</span><span class="punc">).</span><span class="fn">message</span><span class="punc">().</span><span class="fn">content</span><span class="punc">().</span><span class="fn">orElse</span><span class="punc">(</span><span class="str">""</span><span class="punc">));</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre></div>
+
+    <div class="code-block" id="code-php"><pre><span class="cm"># composer require openai-php/client</span>
+
+<span class="kw">&lt;?php</span>
+<span class="kw">require_once</span> <span class="str">'vendor/autoload.php'</span><span class="punc">;</span>
+<span class="kw">use</span> <span class="cls">OpenAI</span><span class="punc">;</span>
+
+<span class="var">$client</span> <span class="op">=</span> <span class="cls">OpenAI</span><span class="punc">::</span><span class="fn">factory</span><span class="punc">()</span>
+    <span class="punc">-></span><span class="fn">withApiKey</span><span class="punc">(</span><span class="str">'your-api-key'</span><span class="punc">)</span>
+    <span class="punc">-></span><span class="fn">withBaseUri</span><span class="punc">(</span><span class="str">'https://api.novapai.ai/router/v1'</span><span class="punc">)</span>
+    <span class="punc">-></span><span class="fn">make</span><span class="punc">();</span>
+
+<span class="var">$response</span> <span class="op">=</span> <span class="var">$client</span><span class="punc">-></span><span class="fn">chat</span><span class="punc">()-></span><span class="fn">create</span><span class="punc">([</span>
+    <span class="str">'model'</span>    <span class="op">=></span> <span class="str">'deepseek-v4-pro'</span><span class="punc">,</span>
+    <span class="str">'messages'</span> <span class="op">=></span> <span class="punc">[</span>
+        <span class="punc">[</span><span class="str">'role'</span> <span class="op">=></span> <span class="str">'system'</span><span class="punc">,</span> <span class="str">'content'</span> <span class="op">=></span> <span class="str">'You are a helpful assistant.'</span><span class="punc">],</span>
+        <span class="punc">[</span><span class="str">'role'</span> <span class="op">=></span> <span class="str">'user'</span><span class="punc">,</span>   <span class="str">'content'</span> <span class="op">=></span> <span class="str">'Hello!'</span><span class="punc">],</span>
+    <span class="punc">],</span>
+<span class="punc">]);</span>
+
+<span class="kw">echo</span> <span class="var">$response</span><span class="punc">-></span><span class="var">choices</span><span class="punc">[</span><span class="num">0</span><span class="punc">]-></span><span class="var">message</span><span class="punc">-></span><span class="var">content</span> <span class="punc">.</span> <span class="cls">PHP_EOL</span><span class="punc">;</span></pre></div>
+
+    <div class="code-block" id="code-ruby"><pre><span class="cm"># gem install ruby-openai</span>
+
+<span class="kw">require</span> <span class="str">"openai"</span>
+
+<span class="var">client</span> <span class="op">=</span> <span class="cls">OpenAI</span><span class="punc">::</span><span class="cls">Client</span><span class="punc">.</span><span class="fn">new</span><span class="punc">(</span>
+  <span class="var">access_token</span><span class="punc">:</span> <span class="str">"your-api-key"</span><span class="punc">,</span>
+  <span class="var">uri_base</span><span class="punc">:</span>     <span class="str">"https://api.novapai.ai/router/v1"</span>
+<span class="punc">)</span>
+
+<span class="var">response</span> <span class="op">=</span> <span class="var">client</span><span class="punc">.</span><span class="fn">chat</span><span class="punc">(</span>
+  <span class="var">parameters</span><span class="punc">: {</span>
+    <span class="var">model</span><span class="punc">:</span>    <span class="str">"deepseek-v4-pro"</span><span class="punc">,</span>
+    <span class="var">messages</span><span class="punc">: [</span>
+      <span class="punc">{</span> <span class="var">role</span><span class="punc">:</span> <span class="str">"system"</span><span class="punc">,</span> <span class="var">content</span><span class="punc">:</span> <span class="str">"You are a helpful assistant."</span> <span class="punc">},</span>
+      <span class="punc">{</span> <span class="var">role</span><span class="punc">:</span> <span class="str">"user"</span><span class="punc">,</span>   <span class="var">content</span><span class="punc">:</span> <span class="str">"Hello!"</span> <span class="punc">}</span>
+    <span class="punc">]</span>
+  <span class="punc">}</span>
+<span class="punc">)</span>
+
+<span class="fn">puts</span> <span class="var">response</span><span class="punc">.</span><span class="fn">dig</span><span class="punc">(</span><span class="str">"choices"</span><span class="punc">,</span> <span class="num">0</span><span class="punc">,</span> <span class="str">"message"</span><span class="punc">,</span> <span class="str">"content"</span><span class="punc">)</span></pre></div>
+
+    <div class="code-block" id="code-rust"><pre><span class="cm">// Cargo.toml: async-openai = "0.28", tokio, futures</span>
+
+<span class="kw">use</span> <span class="var">async_openai</span><span class="punc">::{</span><span class="var">config</span><span class="punc">::</span><span class="cls">OpenAIConfig</span><span class="punc">,</span> <span class="cls">Client</span><span class="punc">};</span>
+<span class="kw">use</span> <span class="var">async_openai</span><span class="punc">::</span><span class="var">types</span><span class="punc">::*;</span>
+
+<span class="punc">#[</span><span class="var">tokio</span><span class="punc">::</span><span class="fn">main</span><span class="punc">]</span>
+<span class="kw">async fn</span> <span class="fn">main</span><span class="punc">() {</span>
+    <span class="kw">let</span> <span class="var">config</span> <span class="op">=</span> <span class="cls">OpenAIConfig</span><span class="punc">::</span><span class="fn">new</span><span class="punc">()</span>
+        <span class="punc">.</span><span class="fn">with_api_key</span><span class="punc">(</span><span class="str">"your-api-key"</span><span class="punc">)</span>
+        <span class="punc">.</span><span class="fn">with_api_base</span><span class="punc">(</span><span class="str">"https://api.novapai.ai/router/v1"</span><span class="punc">);</span>
+
+    <span class="kw">let</span> <span class="var">client</span> <span class="op">=</span> <span class="cls">Client</span><span class="punc">::</span><span class="fn">with_config</span><span class="punc">(</span><span class="var">config</span><span class="punc">);</span>
+
+    <span class="kw">let</span> <span class="var">request</span> <span class="op">=</span> <span class="cls">CreateChatCompletionRequestArgs</span><span class="punc">::</span><span class="fn">default</span><span class="punc">()</span>
+        <span class="punc">.</span><span class="fn">model</span><span class="punc">(</span><span class="str">"deepseek-v4-pro"</span><span class="punc">)</span>
+        <span class="punc">.</span><span class="fn">messages</span><span class="punc">([</span><span class="cls">ChatCompletionRequestMessageArgs</span><span class="punc">::</span><span class="fn">default</span><span class="punc">()</span>
+            <span class="punc">.</span><span class="fn">role</span><span class="punc">(</span><span class="cls">Role</span><span class="punc">::</span><span class="var">User</span><span class="punc">)</span>
+            <span class="punc">.</span><span class="fn">content</span><span class="punc">(</span><span class="str">"Hello!"</span><span class="punc">)</span>
+            <span class="punc">.</span><span class="fn">build</span><span class="punc">().</span><span class="fn">unwrap</span><span class="punc">()])</span>
+        <span class="punc">.</span><span class="fn">build</span><span class="punc">().</span><span class="fn">unwrap</span><span class="punc">();</span>
+
+    <span class="kw">let</span> <span class="var">resp</span> <span class="op">=</span> <span class="var">client</span><span class="punc">.</span><span class="fn">chat</span><span class="punc">().</span><span class="fn">create</span><span class="punc">(</span><span class="var">request</span><span class="punc">).</span><span class="kw">await</span><span class="punc">.</span><span class="fn">unwrap</span><span class="punc">();</span>
+    <span class="fn">println!</span><span class="punc">(</span><span class="str">"{}"</span><span class="punc">,</span> <span class="var">resp</span><span class="punc">.</span><span class="var">choices</span><span class="punc">[</span><span class="num">0</span><span class="punc">].</span><span class="var">message</span><span class="punc">.</span><span class="var">content</span><span class="punc">.</span><span class="fn">as_deref</span><span class="punc">().</span><span class="fn">unwrap_or</span><span class="punc">(</span><span class="str">""</span><span class="punc">));</span>
+<span class="punc">}</span></pre></div>
+
+    <div class="code-block" id="code-csharp"><pre><span class="cm">// dotnet add package OpenAI</span>
+
+<span class="kw">using</span> <span class="cls">OpenAI</span><span class="punc">;</span>
+<span class="kw">using</span> <span class="cls">OpenAI.Chat</span><span class="punc">;</span>
+<span class="kw">using</span> <span class="cls">System.ClientModel</span><span class="punc">;</span>
+
+<span class="kw">var</span> <span class="var">options</span> <span class="op">=</span> <span class="kw">new</span> <span class="cls">OpenAIClientOptions</span> <span class="punc">{</span>
+    <span class="var">Endpoint</span> <span class="op">=</span> <span class="kw">new</span> <span class="cls">Uri</span><span class="punc">(</span><span class="str">"https://api.novapai.ai/router/v1"</span><span class="punc">)</span>
+<span class="punc">};</span>
+<span class="kw">var</span> <span class="var">client</span> <span class="op">=</span> <span class="kw">new</span> <span class="cls">ChatClient</span><span class="punc">(</span>
+    <span class="var">model</span><span class="punc">:</span>      <span class="str">"deepseek-v4-pro"</span><span class="punc">,</span>
+    <span class="var">credential</span><span class="punc">:</span> <span class="kw">new</span> <span class="cls">ApiKeyCredential</span><span class="punc">(</span><span class="str">"your-api-key"</span><span class="punc">),</span>
+    <span class="var">options</span><span class="punc">:</span>    <span class="var">options</span>
+<span class="punc">);</span>
+
+<span class="cls">ChatCompletion</span> <span class="var">response</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">client</span><span class="punc">.</span><span class="fn">CompleteChatAsync</span><span class="punc">(</span>
+    <span class="kw">new</span> <span class="cls">UserChatMessage</span><span class="punc">(</span><span class="str">"Hello!"</span><span class="punc">)</span>
+<span class="punc">);</span>
+<span class="var">Console</span><span class="punc">.</span><span class="fn">WriteLine</span><span class="punc">(</span><span class="var">response</span><span class="punc">.</span><span class="var">Content</span><span class="punc">[</span><span class="num">0</span><span class="punc">].</span><span class="var">Text</span><span class="punc">);</span></pre></div>
+
+    <div class="code-block" id="code-curl"><pre><span class="cm"># No install needed — works out of the box</span>
+
+<span class="var">API_KEY</span><span class="op">=</span><span class="str">"your-api-key"</span>
+<span class="var">BASE_URL</span><span class="op">=</span><span class="str">"https://api.novapai.ai/router/v1"</span>
+
+<span class="fn">curl</span> <span class="str">"$BASE_URL/chat/completions"</span> \
+  <span class="op">-H</span> <span class="str">"Authorization: Bearer $API_KEY"</span> \
+  <span class="op">-H</span> <span class="str">"Content-Type: application/json"</span> \
+  <span class="op">-d</span> <span class="str">'{
+    "model": "deepseek-v4-pro",
+    "messages": [
+      {"role": "system", "content": "You are a helpful assistant."},
+      {"role": "user",   "content": "Hello!"}
+    ]
+  }'</span>
+
+<span class="cm"># Streaming</span>
+<span class="fn">curl</span> <span class="str">"$BASE_URL/chat/completions"</span> \
+  <span class="op">-H</span> <span class="str">"Authorization: Bearer $API_KEY"</span> \
+  <span class="op">-H</span> <span class="str">"Content-Type: application/json"</span> \
+  <span class="op">-d</span> <span class="str">'{"model":"deepseek-v4-pro","messages":[{"role":"user","content":"Hi"}],"stream":true}'</span>
+
+<span class="cm"># List models</span>
+<span class="fn">curl</span> <span class="str">"$BASE_URL/models"</span> <span class="op">-H</span> <span class="str">"Authorization: Bearer $API_KEY"</span></pre></div>
+  </div>
+
+  <!-- Features -->
+  <p class="section-title">特性</p>
+  <div class="features">
+    <div class="feature">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">OpenAI 兼容</div>
+      <div class="feature-desc">完全兼容 OpenAI SDK，只需改一行 base_url，零迁移成本。</div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🌊</div>
+      <div class="feature-title">支持流式输出</div>
+      <div class="feature-desc">所有语言示例均包含 Streaming 实现，实时输出 token。</div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🤖</div>
+      <div class="feature-title">多模型接入</div>
+      <div class="feature-desc">DeepSeek、GPT-4、Claude、Gemini 等 50+ 模型，一个 key 全搞定。</div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🔐</div>
+      <div class="feature-title">统一鉴权</div>
+      <div class="feature-desc">一个 API Key 访问所有模型，无需管理多个厂商的密钥。</div>
+    </div>
+  </div>
+
+  <footer>
+    <p>NovaPAI · <a href="https://novapai.ai">novapai.ai</a> · OpenAI Compatible API</p>
+  </footer>
+</div>
+
+<script>
+const filenames = {
+  python: 'example.py',
+  javascript: 'example.mjs',
+  typescript: 'example.ts',
+  go: 'main.go',
+  java: 'Main.java',
+  php: 'example.php',
+  ruby: 'example.rb',
+  rust: 'main.rs',
+  csharp: 'Program.cs',
+  curl: 'example.sh',
+};
+
+function switchTab(lang) {
+  document.querySelectorAll('.code-block').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('code-' + lang).classList.add('active');
+  event.currentTarget.classList.add('active');
+  document.getElementById('code-filename').textContent = filenames[lang];
+  document.getElementById('copy-btn').classList.remove('copied');
+  document.getElementById('copy-btn').textContent = 'Copy';
+}
+
+function copyCode() {
+  const active = document.querySelector('.code-block.active');
+  const text = active.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function copyCmd(btn, cmd) {
+  navigator.clipboard.writeText(cmd).then(() => {
+    btn.textContent = '✓';
+    setTimeout(() => btn.textContent = '⎘', 1500);
+  });
+}
+</script>
+</body>
+</html>
